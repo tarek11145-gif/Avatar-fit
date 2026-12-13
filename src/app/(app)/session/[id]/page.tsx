@@ -90,7 +90,7 @@ export default function SessionPage() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
       <div className="stage relative overflow-hidden rounded-[24px] border border-line">
-        <Avatar3D className="h-[44vh] min-h-[320px] lg:h-[620px]" shape={body.shape} look={body.look} ratios={body.ratios} anim={phase === "rest" || phase === "done" ? "idle" : e.anim} />
+        <Avatar3D real={false} className="h-[44vh] min-h-[320px] lg:h-[620px]" shape={body.shape} look={body.look} ratios={body.ratios} anim={phase === "rest" || phase === "done" ? "idle" : e.anim} />
         <div className="absolute inset-x-4 top-4 flex items-center gap-3">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-acc transition-all" style={{ width: `${(doneCount / total) * 100}%` }} /></div>
           <button onClick={() => setQuit(true)} aria-label="Quitter la séance" className="grid h-10 w-10 place-items-center rounded-xl bg-black/50 backdrop-blur"><X className="h-5 w-5" /></button>

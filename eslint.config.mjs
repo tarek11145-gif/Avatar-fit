@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Code tiers (humanforge, MIT) copié tel quel
+    "src/components/avatar/real/hf/**",
   ]),
 ]);
 

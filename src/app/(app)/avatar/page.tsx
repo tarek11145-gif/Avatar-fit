@@ -40,7 +40,7 @@ export default function AvatarPage() {
           <div className="stage relative overflow-hidden rounded-[24px] border border-line">
             <Avatar3D className="h-[52vh] min-h-[380px] lg:h-[640px]" shape={body.shape} look={body.look} ratios={body.ratios}
               goalRatios={tab === "objectif" && ghost && t < 1 ? body.goalRatios : null} muscles={showMuscles} selected={sel}
-              onSelect={(id) => { setSel(id); if (!showMuscles) setTab("muscles"); }} anim={tab === "anim" ? anim : "idle"} mk={body.mk} def={body.def} view={view} />
+              onSelect={(id) => { setSel(id); if (!showMuscles) setTab("muscles"); }} anim={tab === "anim" ? anim : "idle"} proj={{ from: body.current, to: body.goal, t, goal: body.goalType }} mk={body.mk} def={body.def} view={view} />
             <div className="absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold backdrop-blur">
               {tab === "objectif" ? (t === 0 ? "Aujourd'hui" : t === 1 ? "Objectif atteint" : `Projection ${Math.round(t * 100)} %`) : tab === "anim" ? ANIM_LABEL[anim] : showMuscles ? "Touche un muscle" : "Glisse pour tourner"}
             </div>
