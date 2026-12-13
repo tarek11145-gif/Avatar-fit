@@ -19,7 +19,7 @@ export default function ExerciseDetail() {
       <Link href="/exercises" className="mb-4 inline-flex items-center gap-2 text-sm text-mute hover:text-ink"><ArrowLeft className="h-4 w-4" /> Exercices</Link>
       <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
         <div className="stage overflow-hidden rounded-[24px] border border-line">
-          <Avatar3D className="h-[48vh] min-h-[360px] lg:h-[560px]" shape={body.shape} look={body.look} ratios={body.ratios} anim={e.anim} />
+          <Avatar3D real={false} className="h-[48vh] min-h-[360px] lg:h-[560px]" shape={body.shape} look={body.look} ratios={body.ratios} anim={e.anim} />
         </div>
         <div className="grid content-start gap-5">
           <div>

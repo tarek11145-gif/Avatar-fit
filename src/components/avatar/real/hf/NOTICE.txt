@@ -1,0 +1,2 @@
+// Copied from humanforge 0.9.0 (MIT, see LICENSE). Assets in public/human are CC0 (MakeHuman / MPFB2).
+// Local change: body, mh and skinMat are public so the app can paint muscles and clothes.

@@ -1,9 +1,12 @@
 "use client";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { ContactShadows, OrbitControls } from "@react-three/drei";
-import { Component, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
-import type { Anim, AvatarLook, BodyShape, Measures, MuscleId } from "@/lib/types";
+import type { Anim, AvatarLook, BodyShape, Goal, Measures, MuscleId } from "@/lib/types";
+import { KEYS, measuresOf } from "@/lib/body";
+import { useStore } from "@/lib/store";
+import RealBody from "./real/RealBody";
 import { buildRig } from "./build";
 import { applyPose } from "./poses";
 
@@ -22,6 +25,10 @@ export interface AvatarProps {
   autoRotate?: boolean;
   interactive?: boolean;
   className?: string;
+  /** Avatar réaliste (maillage humain). Désactivé pendant les animations d'exercice. */
+  real?: boolean;
+  /** Projection vers l'objectif pour l'avatar réaliste. */
+  proj?: { from: Measures; to: Measures; t: number; goal: Goal } | null;
 }
 
 function Body(p: AvatarProps) {
@@ -68,8 +75,29 @@ class Boundary extends Component<{ children: ReactNode }, { err: boolean }> {
   }
 }
 
+function Spin({ view, children }: { view?: number; children: ReactNode }) {
+  const g = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    if (g.current && view !== undefined) {
+      let d = view - g.current.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+      g.current.rotation.y += d * Math.min(1, dt * 6);
+    }
+  });
+  return <group ref={g}>{children}</group>;
+}
+
+const mul = (r: Measures, b: Measures) => { const o = {} as Measures; for (const k of KEYS) o[k] = r[k] * b[k]; return o; };
+
 export default function Avatar3D(p: AvatarProps) {
   const H = p.shape.H;
+  const { data } = useStore();
+  const sex = data.profile?.sex ?? "homme";
+  const [realState, setRealState] = useState<"loading" | "ready" | "error">("loading");
+  const wantReal = p.real !== false && (p.anim ?? "idle") === "idle" && realState !== "error";
+  const showReal = wantReal && realState === "ready";
+  const base = useMemo(() => measuresOf(p.shape), [p.shape]);
+  const target = useMemo(() => mul(p.ratios, base), [p.ratios, base]);
+  const ghostM = useMemo(() => (p.goalRatios ? mul(p.goalRatios, base) : null), [p.goalRatios, base]);
   return (
     <div className={`relative ${p.className ?? "h-[420px]"}`}>
       <Boundary>
@@ -78,7 +106,13 @@ export default function Avatar3D(p: AvatarProps) {
           <directionalLight position={[2.2, 4, 3]} intensity={1.35} castShadow shadow-mapSize={[1024, 1024]} />
           <directionalLight position={[-3, 2.2, -2.5]} intensity={0.9} color="#39ff88" />
           <directionalLight position={[3, 1.2, -3]} intensity={0.55} color="#00e0ff" />
-          <Body {...p} />
+          {!showReal && <Body {...p} />}
+          {wantReal && (
+            <Spin view={p.view}>
+              <RealBody sex={sex} look={p.look} heightCm={H * 100} target={target} proj={p.proj} ghost={ghostM}
+                muscles={p.muscles} selected={p.selected} onSelect={p.onSelect} onState={setRealState} />
+            </Spin>
+          )}
           <ContactShadows position={[0, 0.001, 0]} opacity={0.55} scale={3} blur={2.4} far={2} />
           <mesh rotation-x={-Math.PI / 2} position={[0, -0.002, 0]}>
             <ringGeometry args={[0.62, 0.64, 96]} />
