@@ -23,7 +23,7 @@ const DEMO: { anim: Anim; label: string }[] = [
 
 export default function Landing() {
   const { user, data } = useStore();
-  const [anim, setAnim] = useState<Anim>("squat");
+  const [anim, setAnim] = useState<Anim>("idle");
   const [mus, setMus] = useState(false);
   const m = useMemo(() => estimateMeasures(178, 76), []);
   const shape = useMemo(() => defaultShape(178, m), [m]);
@@ -57,7 +57,7 @@ export default function Landing() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.1 }} className="stage relative overflow-hidden rounded-[28px] border border-line">
-          <Avatar3D real={false} className="h-[460px] sm:h-[560px]" shape={shape} look={DEFAULT_AVATAR.look} ratios={ones} anim={anim} muscles={mus} autoRotate={anim === "idle"} />
+          <Avatar3D className="h-[460px] sm:h-[560px]" shape={shape} look={DEFAULT_AVATAR.look} ratios={ones} anim={anim} muscles={mus} autoRotate={anim === "idle"} />
           <div className="absolute inset-x-3 bottom-3 flex gap-2 overflow-x-auto noscroll">
             {DEMO.map((d) => (
               <button key={d.anim} onClick={() => setAnim(d.anim)} className={`h-9 shrink-0 rounded-full px-3.5 text-[13px] font-semibold backdrop-blur ${anim === d.anim ? "bg-acc text-acc-ink" : "bg-black/50 text-ink"}`}>{d.label}</button>
