@@ -20,7 +20,7 @@ export interface RealProps {
   muscles?: boolean;
   selected?: MuscleId | null;
   onSelect?: (id: MuscleId) => void;
-  onState?: (s: "ready" | "error") => void;
+  onState?: (s: "ready" | "error", msg?: string) => void;
 }
 
 const ghostMat = new THREE.MeshBasicMaterial({ color: "#39ff88", transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide });
@@ -34,7 +34,7 @@ export default function RealBody(p: RealProps) {
   useEffect(() => { onState.current = p.onState; });
   useEffect(() => {
     let off = false;
-    loadPkg().then((k) => { if (!off) setPkg(k); }).catch((e) => { console.warn("Avatar réaliste indisponible", e); onState.current?.("error"); });
+    loadPkg().then((k) => { if (!off) setPkg(k); }).catch((e) => { console.warn("Avatar réaliste indisponible", e); onState.current?.("error", "chargement : " + String((e as Error)?.message ?? e)); });
     return () => { off = true; };
   }, []);
   useEffect(() => {
@@ -53,9 +53,11 @@ export default function RealBody(p: RealProps) {
   const setupKey = `${sex}|${look.skin}|${look.hair}|${look.hairColor}|${look.top}|${look.bottom}|${Math.round(heightCm)}`;
   const st = useMemo<Setup | null>(() => {
     if (!pkg || !av) return null;
-    const s = makeSetup(pkg, av, baseConfig(sex, look, heightCm), look, setupKey);
-    applySetup(av, s);
-    return s;
+    try {
+      const s = makeSetup(pkg, av, baseConfig(sex, look, heightCm), look, setupKey);
+      applySetup(av, s);
+      return s;
+    } catch (e) { console.warn(e); setTimeout(() => onState.current?.("error", "préparation : " + String((e as Error)?.message ?? e))); return null; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pkg, av, setupKey]);
   useEffect(() => { UNI.uTop.value.set(look.topColor); UNI.uBot.value.set(look.bottomColor); UNI.uShoe.value.set(look.shoeColor); }, [look.topColor, look.bottomColor, look.shoeColor]);
@@ -91,7 +93,7 @@ export default function RealBody(p: RealProps) {
       try {
         while (want.current) { const q = want.current; want.current = null; await av.setConfig(cfgOf(st.base, q)); scaleTo(av, heightCm); }
         setReady(true); onState.current?.("ready");
-      } catch (e) { console.warn(e); onState.current?.("error"); }
+      } catch (e) { console.warn(e); onState.current?.("error", "forme : " + String((e as Error)?.message ?? e)); }
       busy.current = false;
     })();
   }, [av, st, shown, heightCm]);

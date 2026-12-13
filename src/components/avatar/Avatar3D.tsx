@@ -93,6 +93,8 @@ export default function Avatar3D(p: AvatarProps) {
   const { data } = useStore();
   const sex = data.profile?.sex ?? "homme";
   const [realState, setRealState] = useState<"loading" | "ready" | "error">("loading");
+  const [realMsg, setRealMsg] = useState("");
+  const onReal = (s: "ready" | "error", msg?: string) => { setRealState(s); setRealMsg(msg ?? ""); };
   const wantReal = p.real !== false && (p.anim ?? "idle") === "idle" && realState !== "error";
   const showReal = wantReal && realState === "ready";
   const base = useMemo(() => measuresOf(p.shape), [p.shape]);
@@ -110,7 +112,7 @@ export default function Avatar3D(p: AvatarProps) {
           {wantReal && (
             <Spin view={p.view}>
               <RealBody sex={sex} look={p.look} heightCm={H * 100} target={target} proj={p.proj} ghost={ghostM}
-                muscles={p.muscles} selected={p.selected} onSelect={p.onSelect} onState={setRealState} />
+                muscles={p.muscles} selected={p.selected} onSelect={p.onSelect} onState={onReal} />
             </Spin>
           )}
           <ContactShadows position={[0, 0.001, 0]} opacity={0.55} scale={3} blur={2.4} far={2} />
@@ -131,6 +133,11 @@ export default function Avatar3D(p: AvatarProps) {
           />
         </Canvas>
       </Boundary>
+      {p.real !== false && realState !== "ready" && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-16 text-center text-[11px] text-mute">
+          {realState === "error" ? `Avatar réaliste indisponible (${realMsg})` : "Chargement de l'avatar réaliste…"}
+        </div>
+      )}
     </div>
   );
 }
